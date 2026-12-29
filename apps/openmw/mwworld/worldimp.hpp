@@ -17,6 +17,9 @@
 
 #include "contentloader.hpp"
 #include "esmstore.hpp"
+#ifdef FASTTRAVEL_ENABLED
+#include "fasttravelstore.hpp"
+#endif
 #include "globals.hpp"
 #include "groundcoverstore.hpp"
 #include "localscripts.hpp"
@@ -91,6 +94,9 @@ namespace MWWorld
 
         ESM::ReadersCache mReaders;
         MWWorld::ESMStore mStore;
+#ifdef FASTTRAVEL_ENABLED
+        MWWorld::FastTravelStore mFastTravelStore;
+#endif
         GroundcoverStore mGroundcoverStore;
         LocalScripts mLocalScripts;
         MWWorld::Globals mGlobalVariables;
@@ -243,6 +249,9 @@ namespace MWWorld
         MWWorld::ConstPtr getPlayerConstPtr() const override;
 
         MWWorld::ESMStore& getStore() override { return mStore; }
+#ifdef FASTTRAVEL_ENABLED
+        MWWorld::FastTravelStore& getFastTravelStore() override { return mFastTravelStore; }
+#endif
 
         const MWWorld::ESMStore& getStore() const override { return mStore; }
 
@@ -304,6 +313,10 @@ namespace MWWorld
 
         void fixPosition() override;
         ///< Attempt to fix position so that the player is not stuck inside the geometry.
+
+#ifdef FASTTRAVEL_ENABLED
+        void fastTravel(std::optional<std::string_view> locationName, std::optional<ESM::RefId> cellId) override;
+#endif
 
         void enable(const Ptr& ptr) override;
 

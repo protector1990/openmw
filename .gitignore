@@ -12,6 +12,7 @@ ccache/
 ## build process
 /deps
 /MSVC*
+/CMakeUserPresets.json
 
 ## doxygen
 Doxygen
@@ -86,6 +87,7 @@ moc_*.cxx
 *.[ao]
 *.so
 venv/
+build.ps1
 
 ## operating system files
 .DS_Store

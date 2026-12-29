@@ -16,6 +16,11 @@
 #include <components/esm3/globalmap.hpp>
 #include <components/settings/values.hpp>
 
+#ifdef FASTTRAVEL_ENABLED
+#include <components/misc/strings/conversion.hpp>
+#include <optional>
+#endif
+
 #include "../mwbase/environment.hpp"
 #include "../mwbase/windowmanager.hpp"
 #include "../mwbase/world.hpp"
@@ -1087,6 +1092,14 @@ namespace MWGui
         setGlobalMapMarkerTooltip(markerWidget, static_cast<int>(x), static_cast<int>(y));
 
         markerWidget->setUserString("ToolTipLayout", "TextToolTipOneLine");
+#ifdef FASTTRAVEL_ENABLED
+        markerWidget->setUserString("CellName", name);
+        if (agregatedWeight == 0)
+        {
+            markerWidget->setUserString("GridX", std::to_string(static_cast<int>(x)));
+            markerWidget->setUserString("GridY", std::to_string(static_cast<int>(y)));
+        }
+#endif
 
         markerWidget->setNeedMouseFocus(true);
         markerWidget->setColour(
@@ -1096,6 +1109,9 @@ namespace MWGui
         if (Settings::map().mAllowZooming)
             markerWidget->eventMouseWheel += MyGUI::newDelegate(this, &MapWindow::onMapZoomed);
         markerWidget->eventMouseButtonPressed += MyGUI::newDelegate(this, &MapWindow::onDragStart);
+#ifdef FASTTRAVEL_ENABLED
+        markerWidget->eventMouseButtonReleased += MyGUI::newDelegate(this, &MapWindow::onMouseClick);
+#endif
 
         return markerWidget;
     }
@@ -1230,6 +1246,28 @@ namespace MWGui
 
         mLastDragPos = MyGUI::IntPoint(left, top);
     }
+
+#ifdef FASTTRAVEL_ENABLED
+    void MapWindow::onMouseClick(MyGUI::Widget* sender, int /*left*/, int /*top*/, MyGUI::MouseButton id)
+    {
+
+        if (MyGUI::MouseButton::Left == id)
+        {
+            const auto cellName = sender->getUserString("CellName");
+            std::optional<std::string_view> locationName;
+            if (!cellName.empty())
+                locationName = cellName;
+
+            const auto gridX = Misc::StringUtils::toNumeric<int>(sender->getUserString("GridX"));
+            const auto gridY = Misc::StringUtils::toNumeric<int>(sender->getUserString("GridY"));
+            std::optional<ESM::RefId> cellId;
+            if (gridX && gridY)
+                cellId = ESM::RefId::esm3ExteriorCell(*gridX, *gridY);
+
+            MWBase::Environment::get().getWorld()->fastTravel(locationName, cellId);
+        }
+    }
+#endif
 
     void MapWindow::onWorldButtonClicked(MyGUI::Widget* /*sender*/)
     {

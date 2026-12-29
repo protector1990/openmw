@@ -81,7 +81,7 @@ add_openmw_dir (mwworld
     worldmodel localscripts customdata inventorystore ptr actionopen actionread actionharvest
     actionequip timestamp actionalchemy cellstore actionapply actioneat
     store esmstore fallback actionrepair actionsoulgem livecellref actiondoor
-    contentloader esmloader actiontrap cellreflist cellref weather projectilemanager
+    contentloader esmloader fasttravelloader fasttravelstore actiontrap cellreflist cellref weather projectilemanager
     cellpreloader datetimemanager groundcoverstore magiceffects cell ptrregistry
     positioncellgrid
     )
@@ -160,6 +160,12 @@ if(BUILD_OPENMW)
     if (CMAKE_CXX_COMPILER_ID STREQUAL Clang)
         set_target_properties(openmw PROPERTIES ENABLE_EXPORTS ON)
     endif()
+endif()
+
+option(FASTTRAVEL_ENABLED "Enable fast travel" ON)
+
+if (FASTTRAVEL_ENABLED)
+    target_compile_definitions(openmw PRIVATE FASTTRAVEL_ENABLED)
 endif()
 
 # Sound stuff - here so CMake doesn't stupidly recompile EVERYTHING

@@ -107,6 +107,11 @@
 
 #include "contentloader.hpp"
 #include "esmloader.hpp"
+#ifdef FASTTRAVEL_ENABLED
+#include "fasttravelloader.hpp"
+#include "fasttravelstore.hpp"
+#include <cmath>
+#endif
 
 namespace MWWorld
 {
@@ -1317,6 +1322,56 @@ namespace MWWorld
             MWWorld::ActionTeleport(cell, esmPos, false).execute(actor);
         }
     }
+
+#ifdef FASTTRAVEL_ENABLED
+    void showUnknownRoute() {
+        MWBase::Environment::get().getWindowManager()->messageBox(
+            "Through the mists of your mind, you seem to recall the image of this place... "
+            "However, you cannot remember the way there");
+    }
+
+    void World::fastTravel(std::optional<std::string_view> locationName, std::optional<ESM::RefId> cellId) {
+        const ESM::Position* destination = nullptr;
+        if (cellId)
+            destination = mFastTravelStore.getDestination(*cellId);
+        if (!destination && locationName)
+            destination = mFastTravelStore.getDestination(std::string(*locationName));
+        if (!destination)
+        {
+            showUnknownRoute();
+            return;
+        }
+        auto location = ESM::positionToExteriorCellLocation(destination->pos[0], destination->pos[1]);
+        const auto& cells = mStore.get<ESM::Cell>();
+        if (!cells.searchStatic(location.mX, location.mY))
+        {
+            showUnknownRoute();
+            return;
+        }
+
+        const Ptr player = mPlayer->getPlayer();
+        const double walkSpeed = player.getClass().getWalkSpeed(player);
+        if (walkSpeed <= 0)
+        {
+            showUnknownRoute();
+            return;
+        }
+
+        // Interior coordinates are local to the building.
+        const auto start = player.getCell()->isExterior() ? player.getRefData().getPosition().asVec3()
+                                                          : mPlayer->getLastKnownExteriorPosition();
+        const double distance = std::hypot(destination->pos[0] - start.x(), destination->pos[1] - start.y());
+        const double hours = distance / walkSpeed * mTimeManager->getGameTimeScale() / 3600.0;
+        if (hours > 0)
+        {
+            MWBase::Environment::get().getMechanicsManager()->rest(hours, false);
+            advanceTime(hours);
+        }
+
+        auto cellRefId = ESM::RefId::esm3ExteriorCell(location.mX, location.mY);
+        changeToCell(cellRefId, *destination, true);
+    }
+#endif
 
     void World::rotateWorldObject(const Ptr& ptr, const osg::Quat& rotate)
     {
@@ -2822,6 +2877,11 @@ namespace MWWorld
 
         OMWScriptsLoader omwScriptsLoader(mStore);
         gameContentLoader.addLoader(".omwscripts", omwScriptsLoader);
+
+#ifdef FASTTRAVEL_ENABLED
+        FastTravelLoader fastTravelLoader(mFastTravelStore);
+        gameContentLoader.addLoader(".ftdestinations", fastTravelLoader);
+#endif
 
         if (listener != nullptr)
             listener->setItems(content.size(), Loading::ItemBar::PerItem);

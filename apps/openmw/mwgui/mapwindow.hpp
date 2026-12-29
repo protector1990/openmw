@@ -278,6 +278,9 @@ namespace MWGui
         void onDragStart(MyGUI::Widget* sender, int left, int top, MyGUI::MouseButton id);
         void onMouseDrag(MyGUI::Widget* sender, int left, int top, MyGUI::MouseButton id);
         void onWorldButtonClicked(MyGUI::Widget* sender);
+#ifdef FASTTRAVEL_ENABLED
+        void onMouseClick(MyGUI::Widget* sender, int left, int top, MyGUI::MouseButton id);
+#endif
         void onMapDoubleClicked(MyGUI::Widget* sender);
         void onMapZoomed(MyGUI::Widget* sender, int rel);
         void zoomOnCursor(float speedDiff);

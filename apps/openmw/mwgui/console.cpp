@@ -25,6 +25,9 @@
 #include "apps/openmw/mwgui/textcolours.hpp"
 
 #include "../mwscript/extensions.hpp"
+#ifdef FASTTRAVEL_ENABLED
+#include "../mwscript/consoleextensions.hpp"
+#endif
 #include "../mwscript/interpretercontext.hpp"
 
 #include "../mwbase/environment.hpp"
@@ -190,6 +193,9 @@ namespace MWGui
 
         // compiler
         Compiler::registerExtensions(mExtensions, mConsoleOnlyScripts);
+#ifdef FASTTRAVEL_ENABLED
+        MWScript::Console::registerFastTravel(mExtensions);
+#endif
         mCompilerContext.setExtensions(&mExtensions);
 
         // command history file
@@ -255,6 +261,9 @@ namespace MWGui
                 ConsoleInterpreterContext interpreterContext(*this, mPtr);
                 Interpreter::Interpreter interpreter;
                 MWScript::installOpcodes(interpreter, mConsoleOnlyScripts);
+#ifdef FASTTRAVEL_ENABLED
+                MWScript::Console::installFastTravel(interpreter, mCfgMgr.getUserDataPath());
+#endif
                 const Interpreter::Program program = output.getProgram();
                 interpreter.run(program, interpreterContext);
             }

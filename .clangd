@@ -1,0 +1,7 @@
+CompileFlags:
+  CompilationDatabase: build/debug
+  # Load Clang's intrinsics before SDL 2.24 tries to define _m_prefetch.
+  Add: [/FIintrin.h]
+
+Index:
+  Background: Build

@@ -14,6 +14,9 @@
 #include <components/misc/rng.hpp>
 #include <components/vfs/pathutil.hpp>
 
+#ifdef FASTTRAVEL_ENABLED
+#include "../mwworld/fasttravelstore.hpp"
+#endif
 #include "../mwworld/doorstate.hpp"
 #include "../mwworld/globalvariablename.hpp"
 #include "../mwworld/ptr.hpp"
@@ -161,6 +164,11 @@ namespace MWBase
 
         virtual MWWorld::ESMStore& getStore() = 0;
         virtual const MWWorld::ESMStore& getStore() const = 0;
+
+        #ifdef FASTTRAVEL_ENABLED
+        virtual MWWorld::FastTravelStore& getFastTravelStore() = 0;
+        const MWWorld::FastTravelStore& getFastTravelStore() const { return const_cast<MWBase::World*>(this)->getFastTravelStore(); }
+        #endif
 
         virtual const std::vector<ESM::GameFormat>& getGameFormats() const = 0;
 
@@ -572,6 +580,9 @@ namespace MWBase
 
         virtual void setPlayerTraveling(bool traveling) = 0;
         virtual bool isPlayerTraveling() const = 0;
+#ifdef FASTTRAVEL_ENABLED
+        virtual void fastTravel(std::optional<std::string_view> locationName, std::optional<ESM::RefId> cellId) = 0;
+#endif
 
         virtual void rotateWorldObject(const MWWorld::Ptr& ptr, const osg::Quat& rotate) = 0;
 
